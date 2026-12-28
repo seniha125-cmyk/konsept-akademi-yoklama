@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173047">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Konsept Akademi | Öğrenci Takip Sistemi</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #173047;
+      --teal: #087b76;
+      --wa: #128c7e;
+      --bg: #f4f7f8;
+      --card: #ffffff;
+      --line: #dbe6eb;
+      --muted: #5a6e7c;
+      --danger: #a53b31;
+      --danger-bg: #fff0ee;
+      --warn: #7d5608;
+      --warn-bg: #fff8e6;
+      --ok: #146438;
+      --ok-bg: #eaf8ee;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { background: var(--bg); color: var(--navy); margin: 0; padding: 14px; font-size: 14px; }
+    .shell { max-width: 1140px; margin: 0 auto; }
+
+    .hero { background: var(--navy); color: #fff; padding: 18px 20px; border-radius: 16px; margin-bottom: 14px; }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 11px; background: var(--teal);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; color: #fff; flex-shrink: 0;
+    }
+    .brand-logo { height: 44px; width: auto; max-width: 140px; object-fit: contain; border-radius: 8px; background: #fff; padding: 3px; }
+    .hero h1 { font-size: 21px; margin: 0; }
+    .hero-sub { margin: 3px 0 0; font-size: 12px; color: #c4d9e1; }
+    .hero-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill { background: rgba(255,255,255,.13); padding: 6px 11px; border-radius: 99px; font-size: 12px; color: #e8f4f8; }
+    .pill.cloud { background: rgba(8,123,118,.55); border: 1px solid rgba(126,232,226,.4); }
+    .btn-ghost { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); color: #fff; }
+
+    .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat { background: var(--card); padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+    .stat strong { font-size: 22px; display: block; margin-bottom: 2px; color: var(--navy); }
+    .stat.teal strong { color: var(--teal); }
+    .stat.warn strong { color: #b57606; }
+    .stat span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 14px; }
+    button, input, select { font: inherit; }
+    button {
+      padding: 10px 10px; background: #e8f1f2; color: var(--navy); border: 1px solid #cbdce2;
+      border-radius: 9px; font-weight: 650; cursor: pointer; min-height: 41px;
+    }
+    button:hover:not(:disabled) { filter: brightness(.97); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .tabs button { font-size: 12.5px; padding: 9px 6px; }
+    .tabs button.active, button.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    button.wa-btn { background: var(--wa); color: #fff; border-color: var(--wa); }
+    button.red { background: var(--danger-bg); border-color: #e8b7af; color: var(--danger); }
+    button.secondary-btn { background: #f4f7f8; color: var(--navy); }
+
+    .wa-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #e9f7f4; border: 1px solid #bae3da; padding: 9px 13px; border-radius: 10px; margin-bottom: 12px;
+    }
+    .wa-toggle { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; color: #0e594f; cursor: pointer; }
+    .wa-toggle input { width: 18px; height: 18px; min-height: auto; accent-color: var(--wa); cursor: pointer; }
+
+    .filters { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    select, input {
+      background: #fff; color: var(--navy); border: 1px solid #cbdce2;
+      border-radius: 9px; padding: 10px; min-height: 42px; width: 100%;
+    }
+
+    .notice {
+      background: var(--warn-bg); border: 1px solid #edd6a2; color: var(--warn);
+      padding: 11px 13px; line-height: 1.5; border-radius: 10px; margin-bottom: 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .notice.error { background: var(--danger-bg); color: var(--danger); border-color: #edbbb5; }
+    .notice.success { background: var(--ok-bg); color: var(--ok); border-color: #b9dfc6; }
+
+    .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card h3 { font-size: 15px; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+    .code-tag { font-size: 11px; font-weight: 700; color: var(--muted); background: #eef3f5; padding: 2px 6px; border-radius: 6px; margin-right: 5px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 14px; white-space: nowrap; background: #edf2f4; color: #435767; }
+    .badge.in { background: #e4f6ef; color: #126949; }
+    .badge.pause { background: #fff1d6; color: #865909; }
+    .badge.danger { background: var(--danger-bg); color: var(--danger); }
+    .secondary { font-size: 12px; color: var(--muted); margin: 6px 0 10px; }
+    .note-box { font-size: 12px; background: #f8fafb; border-left: 3px solid var(--teal); padding: 6px 9px; margin-bottom: 10px; color: #364b59; border-radius: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .actions > button { flex: 1 1 auto; }
+
+    a.whatsapp {
+      display: inline-flex; align-items: center; justify-content: center; background: var(--wa); color: #fff;
+      text-decoration: none; padding: 10px 14px; border-radius: 9px; font-weight: 700; margin: 9px 0 4px; min-height: 41px; width: 100%;
+    }
+    a.whatsapp:hover { filter: brightness(.95); }
+    a.whatsapp-inline {
+      display: inline-flex; align-items: center; justify-content: center; background: var(--wa); color: #fff;
+      text-decoration: none; padding: 7px 13px; border-radius: 8px; font-weight: 700; font-size: 13px;
+    }
+    .quick-phone-box {
+      background: #fff8e6; border: 1px solid #edd6a2; border-radius: 8px; padding: 9px; margin: 9px 0;
+    }
+    .quick-phone-row { display: flex; gap: 6px; margin-top: 6px; }
+    .quick-phone-row input { min-height: 36px; padding: 6px 9px; font-size: 13px; }
+    .quick-phone-row button { min-height: 36px; padding: 6px 11px; white-space: nowrap; font-size: 12.5px; }
+    .message-body {
+      background: #f6faf9; border: 1px solid #e0e8e8; padding: 10px; border-radius: 8px;
+      white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; font-size: 13px;
+    }
+
+    .panel-box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--navy); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+    th { background: #f2f6f8; font-weight: 700; color: var(--navy); }
+
+    .login-box { max-width: 440px; margin: 28px auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+    .empty { background: #fff; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); padding: 26px; text-align: center; }
+    .footnote { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 16px 0; }
+
+    @media (max-width: 960px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .tabs { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 650px) {
+      body { padding: 9px; }
+      .hero { padding: 14px; }
+      .hero h1 { font-size: 18px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters .searchbox { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div id="logoContainer"><div class="brand-mark">KA</div></div>
+          <div>
+            <h1>Konsept Akademi</h1>
+            <p class="hero-sub" id="today">Yükleniyor...</p>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <span class="pill cloud" id="autoCheckoutBadge">Gün Sonu Otomatik Çıkış: 22:30</span>
+          <span class="pill cloud" id="modeBadge">Yerel Çalışma Modu</span>
+          <span class="pill" id="operatorBadge">Giriş bekleniyor</span>
+          <button class="btn-ghost" id="refreshBtn" type="button">Yenile</button>
+          <button class="btn-ghost" id="logoutBtn" type="button" hidden>Çıkış</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Yetkili Personel Giriş Ekranı -->
+    <section id="loginPanel" class="login-box">
+      <h2 style="margin-top:0;font-size:18px">Konsept Akademi — Personel Girişi</h2>
+      <p style="color:var(--muted);font-size:13px;line-height:1.5">
+        Öğrenci ve veli verileri korumalıdır. Yetkili personel hesabınızla giriş yapın.
+      </p>
+      <div class="field" style="margin-bottom:10px">
+        <label for="loginEmail">Yetkili E-Posta</label>
+        <input id="loginEmail" type="email" placeholder="gorevli1@gmail.com" autocomplete="username">
+      </div>
+      <div class="field" style="margin-bottom:12px">
+        <label for="loginKey">Personel Erişim Şifresi</label>
+        <input id="loginKey" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <details style="margin-bottom:14px;font-size:12.5px;color:var(--muted)">
+        <summary style="cursor:pointer;font-weight:600;color:var(--navy)">Google E-Tablolar Canlı API Bağlantısı (İsteğe Bağlı)</summary>
+        <div class="field" style="margin-top:8px">
+          <label for="loginApiUrl">Google Apps Script /exec Adresi</label>
+          <input id="loginApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          <small>Boş bırakırsanız uygulama 36 kayıtlı öğrenci ve veli bilgisiyle tarayıcı veritabanında anında açılır; canlı Google E-Tablolar bağlantısını Ayarlar sekmesinden de ekleyebilirsiniz.</small>
+        </div>
+      </details>
+      <button id="loginSubmitBtn" class="primary" type="button" style="width:100%">Sisteme Giriş Yap</button>
+      <div style="margin-top:10px;font-size:11.5px;color:var(--muted);background:#f4f7f8;padding:9px;border-radius:8px">
+        <strong>Varsayılan Yerel Test Hesapları:</strong><br>
+        1. Görevli: <code>gorevli1@gmail.com</code> / Şifre: <code>Konsept2026A</code><br>
+        2. Görevli: <code>gorevli2@gmail.com</code> / Şifre: <code>Konsept2026B</code>
+      </div>
+    </section>
+
+    <div id="appWorkspace" hidden>
+      <!-- 6 Özet Gösterge -->
+      <section class="stats" aria-label="Günlük özet">
+        <div class="stat"><strong id="stTotal">—</strong><span>Toplam Aktif</span></div>
+        <div class="stat teal"><strong id="stArrived">—</strong><span>Bugün Giriş Yapan</span></div>
+        <div class="stat teal"><strong id="stInside">—</strong><span>Şu An İçeride</span></div>
+        <div class="stat warn"><strong id="stBreak">—</strong><span>Molada Olan</span></div>
+        <div class="stat"><strong id="stCheckedOut">—</strong><span>Bugün Kesin Çıkış</span></div>
+        <div class="stat warn"><strong id="stPending">—</strong><span>Bekleyen Bildirim</span></div>
+      </section>
+
+      <!-- Doğrudan WhatsApp Web Bağlantı Çubuğu -->
+      <div class="wa-bar">
+        <label class="wa-toggle">
+          <input type="checkbox" id="autoWaWebChk">
+          <span>Giriş / Çıkışta WhatsApp Web’e Doğrudan Bağlan (Otomatik Sekme Aç)</span>
+        </label>
+        <a href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" class="whatsapp-inline">WhatsApp Web’i Aç</a>
+      </div>
+
+      <!-- 7 Ana Menü Sekmesi -->
+      <nav class="tabs" aria-label="Ana menü">
+        <button class="active" data-tab="events" type="button">Giriş / Çıkış</button>
+        <button data-tab="attendance" type="button">Periyot Yoklama</button>
+        <button data-tab="noshow" type="button">10.15 Gelmeyenler</button>
+        <button data-tab="pending" type="button" id="tabPendingBtn">Veli Bildirimleri</button>
+        <button data-tab="students" type="button">Öğrenciler</button>
+        <button data-tab="reports" type="button">Günlük Raporlar</button>
+        <button data-tab="settings" type="button">Ayarlar</button>
+      </nav>
+
+      <!-- Arama & Kütüphane Filtresi -->
+      <section id="filterBar" class="filters" aria-label="Filtreler">
+        <input id="search" class="searchbox" type="search" placeholder="Öğrenci, veli adı veya kodu ara (örn. KA001)..." autocomplete="off">
+        <select id="library" aria-label="Kütüphane filtresi">
+          <option value="all">Tüm kütüphaneler</option>
+          <option value="1. Kütüphane">1. Kütüphane</option>
+          <option value="2. Kütüphane">2. Kütüphane</option>
+        </select>
+        <select id="period" aria-label="Çalışma periyodu" hidden></select>
+      </section>
+
+      <div id="feedback" role="status" aria-live="polite"></div>
+      <main id="content" aria-live="polite"></main>
+    </div>
+
+    <p class="footnote">
+      Konsept Akademi Öğrenci Takip Sistemi · Her Giriş ve Çıkış işlemi Veli Bildirimleri listesine otomatik düşer. Saat <strong>22:30</strong> itibarıyla içeride veya molada kalan tüm öğrencilerin gün sonu çıkışı sistem tarafından otomatik yapılır.
+    </p>
+  </div>
+
+  <script>
+    'use strict';
+    const STORAGE_KEY = 'KONSEPT_AKADEMI_DB_V5';
+    const AUTH_KEY = 'KONSEPT_AKADEMI_AUTH_V5';
+    const AUTO_WA_KEY = 'KONSEPT_AUTO_WA_WEB';
+    const AUTO_CHECKOUT_TIME_KEY = 'KONSEPT_AUTO_CHECKOUT_TIME';
+    const AUTO_CHECKOUT_ENABLED_KEY = 'KONSEPT_AUTO_CHECKOUT_ENABLED';
+
+    const DEFAULT_STUDENTS = [
+      {
+            "id": "KA001",
+            "name": "ATİLLA KUTLU",
+            "library": "1. Kütüphane",
+            "parentName": "ÖZGÜR KUTLU",
+            "phone": "905524868741",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA002",
+            "name": "UMUT AÇIKEL",
+            "library": "1. Kütüphane",
+            "parentName": "SERAN AÇIKEL",
+            "phone": "905302889528",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA003",
+            "name": "ADA ÇEVİK",
+            "library": "1. Kütüphane",
+            "parentName": "RÜÇHAN ÇEVİK",
+            "phone": "905324984660",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA004",
+            "name": "YAĞMUR YILDIZ",
+            "library": "1. Kütüphane",
+            "parentName": "HAVVA HANIM",
+            "phone": "905376457301",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA005",
+            "name": "A.EREN ARSLAN",
+            "library": "1. Kütüphane",
+            "parentName": "PINAR ARSLAN",
+            "phone": "905539298858",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA006",
+            "name": "ARDA TUNÇ",
+            "library": "1. Kütüphane",
+            "parentName": "ERGUN TUNÇ",
+            "phone": "905325228395",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA007",
+            "name": "MASAL GÜLDAŞ",
+            "library": "1. Kütüphane",
+            "parentName": "SEVİLAY GÜLDAŞ",
+            "phone": "905332240909",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA008",
+            "name": "KEREM GEZGİNER",
+            "library": "1. Kütüphane",
+            "parentName": "SABIHA KANT",
+            "phone": "905055898874",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA009",
+            "name": "BEREN POLAT",
+            "library": "1. Kütüphane",
+            "parentName": "ÖZGÜR POLAT",
+            "phone": "905057062247",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA010",
+            "name": "ZEYNEP SU BAYSAL",
+            "library": "1. Kütüphane",
+            "parentName": "BANU BAYSAL",
+            "phone": "905059603739",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA011",
+            "name": "AYAZ DURMAZ",
+            "library": "1. Kütüphane",
+            "parentName": "MİNE ÖZEL DEVECİ",
+            "phone": "905074630863",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA012",
+            "name": "BİLGE CEVHER",
+            "library": "1. Kütüphane",
+            "parentName": "ZEYNEP CEVHER",
+            "phone": "905304190617",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA013",
+            "name": "MUHAMMED EVMEZ",
+            "library": "1. Kütüphane",
+            "parentName": "ALEV EVMEZ",
+            "phone": "905055950523",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA014",
+            "name": "ARDA ÇİÇEK",
+            "library": "1. Kütüphane",
+            "parentName": "ÖZLEM ÇİÇEK",
+            "phone": "905301478899",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA015",
+            "name": "BİLGE TOPRAK",
+            "library": "1. Kütüphane",
+            "parentName": "LÜTFİ TOPRAK",
+            "phone": "905326351563",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA016",
+            "name": "BEREN NİHAL ÖZKAN",
+            "library": "1. Kütüphane",
+            "parentName": "YELİZ ÖZKAN",
+            "phone": "905448688587",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA017",
+            "name": "KAHRAMAN ARDA ÖZDEMİR",
+            "library": "1. Kütüphane",
+            "parentName": "KAHRAMAN ÖZDEMİR",
+            "phone": "905055604266",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA018",
+            "name": "EREN CENGİZ",
+            "library": "1. Kütüphane",
+            "parentName": "KAMİL CENGİZ",
+            "phone": "905327639063",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA019",
+            "name": "SU KAPLAN",
+            "library": "1. Kütüphane",
+            "parentName": "ERHAN KAPLAN",
+            "phone": "905324294797",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA020",
+            "name": "HACI SEVBAN KOMANÇİ",
+            "library": "1. Kütüphane",
+            "parentName": "ZUBEYIR KOMANÇİ",
+            "phone": "905398317448",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA021",
+            "name": "AYBERK VARAN",
+            "library": "1. Kütüphane",
+            "parentName": "ERKAN VARAN",
+            "phone": "905326261567",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA022",
+            "name": "ADA SU UZUN",
+            "library": "2. Kütüphane",
+            "parentName": "EZGİ UZUN",
+            "phone": "905313344248",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA023",
+            "name": "ELFİN AKDAĞ",
+            "library": "2. Kütüphane",
+            "parentName": "MELTEM AKDAĞ",
+            "phone": "905057286031",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA024",
+            "name": "BELİNAY USKANER",
+            "library": "2. Kütüphane",
+            "parentName": "AYNİL USKANER",
+            "phone": "905399651602",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA025",
+            "name": "ENES İSMAİLOĞLU",
+            "library": "2. Kütüphane",
+            "parentName": "İSMAİL İSMALOĞLU",
+            "phone": "905327656508",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA026",
+            "name": "ADA SU ŞİMŞEK",
+            "library": "2. Kütüphane",
+            "parentName": "SEVGİ ŞİMŞEK",
+            "phone": "905522530652",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA027",
+            "name": "ÇAĞAN YOLCU",
+            "library": "2. Kütüphane",
+            "parentName": "HÜSEYİN YOLCU",
+            "phone": "905378174938",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA028",
+            "name": "ASLI AKÇALI",
+            "library": "2. Kütüphane",
+            "parentName": "HATİCE AKÇALI",
+            "phone": "905437272344",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA029",
+            "name": "GÖKÇEN AÇIKEL",
+            "library": "2. Kütüphane",
+            "parentName": "SERAN AÇIKEL",
+            "phone": "905302889528",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA030",
+            "name": "ARDA YILDIRGAN",
+            "library": "2. Kütüphane",
+            "parentName": "ERHAN YILDIRGAN",
+            "phone": "905364405042",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA031",
+            "name": "DEFNE DİNÇER",
+            "library": "2. Kütüphane",
+            "parentName": "HALİL BAKAN",
+            "phone": "905336206411",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA032",
+            "name": "ESTEL ALPAY",
+            "library": "2. Kütüphane",
+            "parentName": "ALPER ALPAY",
+            "phone": "905427274119",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA033",
+            "name": "TUANA BİKİRLİ",
+            "library": "2. Kütüphane",
+            "parentName": "PERVİN BİKİRLİ",
+            "phone": "905057574645",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA034",
+            "name": "SENA BAKAN",
+            "library": "2. Kütüphane",
+            "parentName": "HALİL BAKAN",
+            "phone": "905336206411",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA035",
+            "name": "KAAN ŞAHİN",
+            "library": "2. Kütüphane",
+            "parentName": "YAVUZ ŞAHİN",
+            "phone": "905437272344",
+            "permission": "Doğrulandı",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": ""
+      },
+      {
+            "id": "KA036",
+            "name": "OĞUZ",
+            "library": "2. Kütüphane",
+            "parentName": "",
+            "phone": "",
+            "permission": "Kontrol edilecek",
+            "recordStatus": "Aktif",
+            "status": "Dışarıda",
+            "lastEntry": "",
+            "lastExit": "",
+            "notes": "Soyadı ve veli telefonu eksik; kurumda doğrulayın."
+      }
+];
+
+    const DEFAULT_PERIODS = [
+      { library: '1. Kütüphane', code: 'P1', start: '09:00', end: '10:00', desc: '1. Etüt' },
+      { library: '1. Kütüphane', code: 'P2', start: '10:15', end: '11:15', desc: '2. Etüt' },
+      { library: '1. Kütüphane', code: 'P3', start: '11:30', end: '12:30', desc: '3. Etüt' },
+      { library: '1. Kütüphane', code: 'P4', start: '13:30', end: '14:30', desc: '4. Etüt' },
+      { library: '1. Kütüphane', code: 'P5', start: '14:45', end: '16:00', desc: '5. Etüt' },
+      { library: '1. Kütüphane', code: 'P6', start: '17:00', end: '18:00', desc: '6. Etüt' },
+      { library: '1. Kütüphane', code: 'P7', start: '18:15', end: '19:15', desc: '7. Etüt' },
+      { library: '1. Kütüphane', code: 'P8', start: '19:30', end: '20:30', desc: '8. Etüt' },
+      { library: '1. Kütüphane', code: 'P9', start: '20:45', end: '21:45', desc: '9. Etüt' },
+      { library: '2. Kütüphane', code: 'P1', start: '09:00', end: '10:00', desc: '1. Etüt' },
+      { library: '2. Kütüphane', code: 'P2', start: '10:15', end: '11:15', desc: '2. Etüt' },
+      { library: '2. Kütüphane', code: 'P3', start: '11:30', end: '12:30', desc: '3. Etüt' },
+      { library: '2. Kütüphane', code: 'P4', start: '13:30', end: '14:30', desc: '4. Etüt' },
+      { library: '2. Kütüphane', code: 'P5', start: '14:45', end: '16:00', desc: '5. Etüt' },
+      { library: '2. Kütüphane', code: 'P6', start: '17:00', end: '18:00', desc: '6. Etüt' },
+      { library: '2. Kütüphane', code: 'P7', start: '18:15', end: '19:15', desc: '7. Etüt' },
+      { library: '2. Kütüphane', code: 'P8', start: '19:30', end: '20:30', desc: '8. Etüt' },
+      { library: '2. Kütüphane', code: 'P9', start: '20:45', end: '21:45', desc: '9. Etüt' }
+    ];
+
+    const LOCAL_STAFF = {
+      'gorevli1@gmail.com': 'Konsept2026A',
+      'gorevli2@gmail.com': 'Konsept2026B'
+    };
+
+    let auth = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+    let apiUrl = localStorage.getItem('KONSEPT_SHEETS_API_URL') || '';
+    let logoUrl = localStorage.getItem('KONSEPT_LOGO_URL') || '';
+    let autoOpenWaWeb = localStorage.getItem(AUTO_WA_KEY) !== '0';
+    let autoCheckoutEnabled = localStorage.getItem(AUTO_CHECKOUT_ENABLED_KEY) !== '0';
+    let autoCheckoutTime = localStorage.getItem(AUTO_CHECKOUT_TIME_KEY) || '22:30';
+    let tab = 'events';
+    let editingStudentId = '';
+    let reportDateIso = '';
+    let historyStudentId = 'KA001';
+    let historyStartIso = '';
+    let historyEndIso = '';
+    let cloudData = null;
+    let busy = false;
+    let autoCheckoutBannerShownFor = '';
+
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const lower = v => String(v || '').toLocaleLowerCase('tr');
+
+    function buildWhatsAppWebUrl(phone, text) {
+      return `https://web.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
+    }
+
+    function nowIstanbul() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Istanbul',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(now);
+      const get = t => parts.find(p => p.type === t).value;
+      const iso = `${get('year')}-${get('month')}-${get('day')}`;
+      const label = `${get('day')}.${get('month')}.${get('year')}`;
+      const clock = `${get('hour')}:${get('minute')}`;
+      return { iso, label, clock };
+    }
+
+    function isoToTrLabel(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+    }
+
+    function normalizePhone(v) {
+      let d = String(v || '').replace(/\D/g, '');
+      if (/^0\d{10}$/.test(d)) d = '9' + d;
+      if (/^5\d{9}$/.test(d)) d = '90' + d;
+      return /^90\d{10}$/.test(d) ? d : '';
+    }
+
+    function formatParentDisplay(s) {
+      if (!s) return 'Veli tel: Tanımsız';
+      const pName = (s.parentName || '').trim();
+      const ph = normalizePhone(s.phone);
+      if (pName && ph) return `Veli: ${pName} (${ph})`;
+      if (pName) return `Veli: ${pName} (Tel tanımsız)`;
+      if (ph) return `Veli tel: ${ph}`;
+      return 'Veli tel: Tanımsız';
+    }
+
+    function computeDayStates(eventsForDay) {
+      const states = {};
+      eventsForDay.forEach(e => {
+        if (e.action === 'Giriş') states[e.studentId] = 'İçeride';
+        else if (e.action === 'Mola Başlangıcı') states[e.studentId] = 'Molada';
+        else if (e.action === 'Mola Bitişi') states[e.studentId] = 'İçeride';
+        else if (e.action === 'Çıkış') states[e.studentId] = 'Dışarıda';
+      });
+      return states;
+    }
+
+    function executeAutoCheckoutForDay(db, targetIso, checkoutClock, updateCurrentStudentCard) {
+      const targetLabel = isoToTrLabel(targetIso);
+      const dayStates = computeDayStates(db.events.filter(e => e.date === targetIso));
+      let count = 0;
+
+      db.students.forEach(s => {
+        if (s.recordStatus !== 'Aktif') return;
+        const stOnDay = dayStates[s.id] || (updateCurrentStudentCard ? s.status : 'Dışarıda');
+        if (stOnDay === 'İçeride' || stOnDay === 'Molada') {
+          count++;
+          if (updateCurrentStudentCard) {
+            s.status = 'Dışarıda';
+            s.lastExit = checkoutClock;
+          }
+          db.events.push({
+            date: targetIso,
+            time: checkoutClock,
+            studentId: s.id,
+            studentName: s.name,
+            action: 'Çıkış',
+            library: s.library,
+            operator: `Sistem (${checkoutClock} Otomatik)`
+          });
+          if (s.permission !== 'İzin yok') {
+            const phone = normalizePhone(s.phone);
+            const msg = `Sayın Velimiz, ${s.name} adlı öğrencimiz ${targetLabel} tarihinde saat ${checkoutClock} itibarıyla Konsept Akademi’den ayrılmıştır. Bilginize sunarız.`;
+            const notifStatus = phone ? 'Hazırlandı' : 'Telefon bekleniyor';
+            db.notifications.push({
+              id: 'N-AUTO-' + targetIso + '-' + s.id + '-' + Date.now() + '-' + count,
+              date: targetIso,
+              time: checkoutClock,
+              studentId: s.id,
+              studentName: s.name,
+              kind: 'Çıkış',
+              text: msg,
+              status: notifStatus,
+              operator: `Sistem (${checkoutClock} Otomatik)`
+            });
+          }
+        }
+      });
+
+      db.autoCheckoutDoneDate = targetIso;
+      return count;
+    }
+
+    function loadLocalDb() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      let db = raw ? JSON.parse(raw) : null;
+      if (!db || !Array.isArray(db.students)) {
+        db = {
+          lastDay: '',
+          autoCheckoutDoneDate: '',
+          students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+          periods: JSON.parse(JSON.stringify(DEFAULT_PERIODS)),
+          events: [],
+          attendance: [],
+          notifications: []
+        };
+      }
+      const t = nowIstanbul();
+      let dirty = false;
+
+      // Eğer gün değiştiyse ve önceki gün 22:30 otomatik çıkışı henüz kapanmadıysa, önceki günü 22:30 ile kapat
+      if (db.lastDay && db.lastDay !== t.iso) {
+        if (autoCheckoutEnabled && db.autoCheckoutDoneDate !== db.lastDay) {
+          executeAutoCheckoutForDay(db, db.lastDay, autoCheckoutTime, false);
+          dirty = true;
+        }
+        const todayStates = computeDayStates(db.events.filter(e => e.date === t.iso));
+        db.students.forEach(s => {
+          s.status = todayStates[s.id] || 'Dışarıda';
+        });
+        db.lastDay = t.iso;
+        dirty = true;
+      } else if (!db.lastDay) {
+        db.lastDay = t.iso;
+        dirty = true;
+      }
+
+      // Aynı gün saat 22:30 (veya ayarlanan saat) geldiyse içeride/molada kalan herkesin çıkışını otomatik yap
+      if (autoCheckoutEnabled && t.clock >= autoCheckoutTime && db.autoCheckoutDoneDate !== t.iso) {
+        const checkedOutCount = executeAutoCheckoutForDay(db, t.iso, autoCheckoutTime, true);
+        dirty = true;
+        if (checkedOutCount > 0 && autoCheckoutBannerShownFor !== t.iso) {
+          autoCheckoutBannerShownFor = t.iso;
+          setTimeout(() => {
+            setMessage(`Saat ${autoCheckoutTime} gün sonu otomatik çıkışı tamamlandı: ${checkedOutCount} öğrencinin çıkışı yapıldı.`, 'success');
+          }, 50);
+        }
+      }
+
+      if (dirty) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      }
+      return db;
+    }
+
+    function saveLocalDb(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    async function callSheetsApi(payload) {
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Google E-Tablolar API hatası.');
+      return json;
+    }
+
+    function setMessage(text, kind, actionHtml) {
+      if (!text) {
+        $('feedback').innerHTML = '';
+        return;
+      }
+      $('feedback').innerHTML = `<div class="notice ${kind || ''}"><span>${esc(text)}</span>${actionHtml || ''}</div>`;
+    }
+
+    function renderLogo() {
+      if (logoUrl && /^https:\/\//i.test(logoUrl)) {
+        $('logoContainer').innerHTML = `<img class="brand-logo" src="${esc(logoUrl)}" alt="Konsept Akademi">`;
+      } else {
+        $('logoContainer').innerHTML = '<div class="brand-mark">KA</div>';
+      }
+    }
+
+    function switchTab(nextTab) {
+      tab = nextTab;
+      document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+      $('filterBar').hidden = !['events', 'attendance', 'noshow', 'students'].includes(tab);
+      $('period').hidden = tab !== 'attendance';
+      draw();
+    }
+
+    async function refresh() {
+      if (!auth) {
+        $('loginPanel').hidden = false;
+        $('appWorkspace').hidden = true;
+        $('logoutBtn').hidden = true;
+        $('loginApiUrl').value = apiUrl;
+        return;
+      }
+      $('loginPanel').hidden = true;
+      $('appWorkspace').hidden = false;
+      $('logoutBtn').hidden = false;
+      $('operatorBadge').textContent = 'Görevli: ' + auth.email;
+      $('modeBadge').textContent = apiUrl ? 'Canlı Google E-Tablolar' : 'Yerel Tarayıcı Modu';
+      $('autoCheckoutBadge').textContent = autoCheckoutEnabled ? `Gün Sonu Otomatik Çıkış: ${autoCheckoutTime}` : 'Otomatik Çıkış: Kapalı';
+      $('autoWaWebChk').checked = autoOpenWaWeb;
+      renderLogo();
+
+      if (apiUrl) {
+        try {
+          busy = true;
+          $('refreshBtn').disabled = true;
+          cloudData = await callSheetsApi({ action: 'getData', token: auth.token });
+        } catch (err) {
+          if (String(err.message).includes('[KA-01]')) {
+            logout();
+            alert(err.message);
+            return;
+          }
+          setMessage(err.message, 'error');
+        } finally {
+          busy = false;
+          $('refreshBtn').disabled = false;
+        }
+      }
+      updatePeriods();
+      draw();
+    }
+
+    function getState() {
+      const t = nowIstanbul();
+      if (apiUrl && cloudData) {
+        return {
+          todayIso: cloudData.todayIso || t.iso,
+          todayLabel: cloudData.todayLabel || t.label,
+          clock: cloudData.clock || t.clock,
+          students: cloudData.students || [],
+          periods: cloudData.periods || DEFAULT_PERIODS,
+          events: cloudData.events || [],
+          attendance: cloudData.attendance || [],
+          notifications: cloudData.notifications || []
+        };
+      }
+      const db = loadLocalDb();
+      return {
+        todayIso: t.iso,
+        todayLabel: t.label,
+        clock: t.clock,
+        students: db.students,
+        periods: db.periods,
+        events: db.events,
+        attendance: db.attendance,
+        notifications: db.notifications
+      };
+    }
+
+    function updatePeriods() {
+      const st = getState();
+      const sel = $('period');
+      const saved = sel.value;
+      const lib = $('library').value;
+      const list = st.periods.filter(p => lib === 'all' || p.library === lib);
+      sel.innerHTML = list.map(p =>
+        `<option value="${esc(p.library + '|' + p.code)}">${esc(p.library + ' · ' + p.code + ' (' + p.start + '–' + p.end + ')')}</option>`
+      ).join('');
+      if (Array.from(sel.options).some(o => o.value === saved)) sel.value = saved;
+    }
+
+    function badge(val) {
+      const cls = ['İçeride', 'Katıldı', 'Doğrulandı', 'Aktif'].includes(val) ? 'in'
+        : ['Molada', 'Hazırlandı', 'WhatsApp Web açıldı', 'WhatsApp açıldı', 'Telefon bekleniyor', 'Kontrol edilecek'].includes(val) ? 'pause'
+        : ['Katılmadı', 'Pasif', 'Gönderilmedi', 'İzin yok'].includes(val) ? 'danger' : '';
+      return `<span class="badge ${cls}">${esc(val)}</span>`;
+    }
+
+    function btn(label, cmd, id, style, disabled) {
+      return `<button type="button" data-cmd="${esc(cmd)}" data-id="${esc(id)}" class="${esc(style || '')}" ${disabled ? 'disabled' : ''}>${esc(label)}</button>`;
+    }
+
+    function draw() {
+      const st = getState();
+      if (!reportDateIso) reportDateIso = st.todayIso;
+      if (!historyStartIso) historyStartIso = st.todayIso;
+      if (!historyEndIso) historyEndIso = st.todayIso;
+
+      const active = st.students.filter(s => s.recordStatus === 'Aktif');
+      const todayEv = st.events.filter(e => e.date === st.todayIso);
+      const enteredIds = new Set(todayEv.filter(e => e.action === 'Giriş').map(e => e.studentId));
+      const exitedIds = new Set(todayEv.filter(e => e.action === 'Çıkış').map(e => e.studentId));
+      const pendingNotifs = st.notifications.filter(n => ['Hazırlandı', 'Telefon bekleniyor', 'WhatsApp Web açıldı', 'WhatsApp açıldı'].includes(n.status));
+
+      $('stTotal').textContent = active.length;
+      $('stArrived').textContent = enteredIds.size;
+      $('stInside').textContent = active.filter(s => s.status === 'İçeride').length;
+      $('stBreak').textContent = active.filter(s => s.status === 'Molada').length;
+      $('stCheckedOut').textContent = exitedIds.size;
+      $('stPending').textContent = pendingNotifs.length;
+
+      $('today').textContent = `${st.todayLabel} · Saat ${st.clock} · Konsept Akademi Takip Sistemi`;
+      $('tabPendingBtn').textContent = 'Veli Bildirimleri' + (pendingNotifs.length ? ` (${pendingNotifs.length})` : '');
+
+      const lib = $('library').value;
+      const q = lower($('search').value.trim());
+      const filterFn = list => list.filter(s =>
+        (lib === 'all' || s.library === lib) &&
+        (!q || lower(s.name).includes(q) || lower(s.id).includes(q) || lower(s.parentName || '').includes(q))
+      );
+
+      const area = $('content');
+
+      if (tab === 'events') {
+        const rows = filterFn(active);
+        area.className = 'list';
+        area.innerHTML = rows.map(s => {
+          let actions = '';
+          if (s.status === 'Dışarıda') actions = btn('Giriş', 'GIRIS', s.id, 'primary', busy);
+          else if (s.status === 'İçeride') actions = btn('Mola Başlat', 'MOLA_BASLAT', s.id, '', busy) + btn('Kesin Çıkış', 'CIKIS', s.id, 'red', busy);
+          else if (s.status === 'Molada') actions = btn('Mola Bitir', 'MOLA_BITIR', s.id, '', busy) + btn('Kesin Çıkış', 'CIKIS', s.id, 'red', busy);
+          const phoneInfo = formatParentDisplay(s);
+          const noteHtml = s.notes ? `<div class="note-box">Not: ${esc(s.notes)}</div>` : '';
+          return `<article class="card"><div class="row"><h3><span class="code-tag">${esc(s.id)}</span>${esc(s.name)}</h3>${badge(s.status)}</div>` +
+            `<div class="secondary">${esc(s.library)} · ${esc(phoneInfo)} ${s.lastEntry ? '· Giriş: ' + esc(s.lastEntry) : ''} ${s.lastExit ? '· Çıkış: ' + esc(s.lastExit) : ''}</div>${noteHtml}` +
+            `<div class="actions">${actions}</div></article>`;
+        }).join('') || '<div class="empty">Seçilen filtrede aktif öğrenci bulunamadı.</div>';
+        return;
+      }
+
+      if (tab === 'attendance') {
+        const val = $('period').value;
+        if (!val) { area.className = ''; area.innerHTML = '<div class="empty">Periyot seçin.</div>'; return; }
+        const [pLib, pCode] = val.split('|');
+        const rows = active.filter(s => s.library === pLib && (!q || lower(s.name).includes(q) || lower(s.id).includes(q) || lower(s.parentName || '').includes(q)));
+        area.className = 'list';
+        area.innerHTML = rows.map(s => {
+          const found = st.attendance.find(a => a.date === st.todayIso && a.library === pLib && a.period === pCode && a.studentId === s.id);
+          const cur = found ? found.status : 'İşaretlenmedi';
+          return `<article class="card"><div class="row"><h3><span class="code-tag">${esc(s.id)}</span>${esc(s.name)}</h3>${badge(cur)}</div>` +
+            `<div class="secondary">${esc(pLib + ' · ' + pCode + ' · Anlık durum: ' + s.status)}</div>` +
+            `<div class="actions">` +
+            btn('Katıldı', 'ATT_OK', s.id, 'primary', busy) +
+            btn('Katılmadı', 'ATT_NO', s.id, 'red', busy) +
+            btn('Plan dışı', 'ATT_UNP', s.id, 'secondary-btn', busy) +
+            `</div></article>`;
+        }).join('') || '<div class="empty">Bu periyotta öğrenci bulunamadı.</div>';
+        return;
+      }
+
+      if (tab === 'noshow') {
+        area.className = '';
+        const allowed = st.clock >= '10:15';
+        const attendedIds = new Set(st.attendance.filter(a => a.date === st.todayIso && a.status === 'Katıldı').map(a => a.studentId));
+        const queuedNoShow = new Set(st.notifications.filter(n => n.date === st.todayIso && n.kind === 'Gelmedi').map(n => n.studentId));
+        const candidates = filterFn(active.filter(s => !enteredIds.has(s.id) && !attendedIds.has(s.id) && !queuedNoShow.has(s.id) && s.status === 'Dışarıda'));
+        const hint = allowed
+          ? 'Bugün henüz giriş yapmamış aktif öğrenciler listelenir. Öğrencinin geç geliş planı yoksa veli mesajı hazırlayıp doğrudan WhatsApp Web’e bağlanın.'
+          : 'Saat 10.15 henüz gelmedi (Şu an: ' + st.clock + '). Kontrol 10.15 sonrasında aktifleşir.';
+        area.innerHTML = `<div class="notice"><span>${esc(hint)}</span></div><div class="list">` +
+          (candidates.map(s => {
+            const noteHtml = s.notes ? `<div class="note-box">Plan / Mazeret Notu: ${esc(s.notes)}</div>` : '';
+            return `<article class="card"><div class="row"><h3><span class="code-tag">${esc(s.id)}</span>${esc(s.name)}</h3>${badge('Bugün giriş yok')}</div>` +
+              `<div class="secondary">${esc(s.library)} · ${esc(formatParentDisplay(s))}</div>${noteHtml}` +
+              `<div class="actions">${btn('10.15 Mesajı Hazırla', 'NO_SHOW', s.id, 'primary', busy || !allowed)}</div></article>`;
+          }).join('') || '<div class="empty">10.15 kontrolünde bekleyen öğrenci yok.</div>') + '</div>';
+        return;
+      }
+
+      if (tab === 'pending') {
+        area.className = '';
+        const info = '<div class="notice"><span><strong>Doğrudan WhatsApp Web Bağlantısı:</strong> Her Giriş, Kesin Çıkış ve saat 22:30 otomatik çıkışı buraya düşer. “WhatsApp Web’de Doğrudan Aç” butonuna bastığınızda mesaj doğrudan ilgili velinin WhatsApp Web ekranında hazır açılır.</span></div>';
+        const list = [...pendingNotifs].reverse();
+        area.innerHTML = info + '<div class="list">' + (list.map(n => {
+          const s = st.students.find(x => x.id === n.studentId);
+          const phone = s && s.permission !== 'İzin yok' ? normalizePhone(s.phone) : '';
+          const parentLabel = s && s.parentName ? `${s.parentName} — ${phone}` : phone;
+          const waUrl = phone ? buildWhatsAppWebUrl(phone, n.text) : '';
+          const actionBlock = waUrl
+            ? `<a class="whatsapp" data-walink="1" data-nid="${esc(n.id)}" target="_blank" rel="noopener noreferrer" href="${esc(waUrl)}">WhatsApp Web’de Doğrudan Aç (${esc(parentLabel)})</a>`
+            : `<div class="quick-phone-box">` +
+              `<div style="font-size:12px;font-weight:700;color:#7d5608">Veli numarası henüz kayıtlı değil. Buradan yazıp doğrudan WhatsApp Web’i açın:</div>` +
+              `<div class="quick-phone-row">` +
+              `<input id="qphone-${esc(n.id)}" type="tel" placeholder="05XX XXX XX XX veya 905XXXXXXXXX">` +
+              `<button type="button" class="wa-btn" data-cmd="QUICK_PHONE_WA" data-id="${esc(n.id)}" data-sid="${esc(n.studentId)}">Kaydet &amp; WhatsApp Web</button>` +
+              `</div></div>`;
+          return `<article class="card"><div class="row"><h3><span class="code-tag">${esc(n.studentId)}</span>${esc(n.studentName)}</h3>${badge(n.status)}</div>` +
+            `<div class="secondary">${esc(n.kind + ' · Tarih: ' + n.date + ' · Saat ' + n.time + (n.operator ? ' · ' + n.operator : ''))}</div><div class="message-body">${esc(n.text)}</div>${actionBlock}` +
+            `<div class="actions" style="margin-top:8px">` +
+            btn('Gönderildi (teyit)', 'NOTIF_SENT', n.id, 'primary', busy || !waUrl) +
+            btn('Gönderilmedi / İptal', 'NOTIF_FAIL', n.id, 'red', busy) +
+            `</div></article>`;
+        }).join('') || '<div class="empty">Bekleyen veli bildirimi bulunmuyor. Giriş / Çıkış yaptığınızda bildirimler anında burada listelenir.</div>') + '</div>';
+        return;
+      }
+
+      if (tab === 'students') {
+        area.className = '';
+        const ed = editingStudentId ? st.students.find(x => x.id === editingStudentId) : null;
+        const form = `<div class="panel-box"><h3 style="margin:0 0 10px">${ed ? 'Öğrenci Düzenle (' + esc(ed.id) + ')' : 'Yeni Öğrenci Ekle'}</h3>` +
+          `<div class="form-grid">` +
+          `<div class="field"><label>Öğrenci Ad Soyad *</label><input id="fName" value="${esc(ed ? ed.name : '')}" placeholder="Örn. Ahmet Yılmaz"></div>` +
+          `<div class="field"><label>Kütüphane *</label><select id="fLib"><option value="1. Kütüphane"${ed && ed.library === '1. Kütüphane' ? ' selected' : ''}>1. Kütüphane</option><option value="2. Kütüphane"${ed && ed.library === '2. Kütüphane' ? ' selected' : ''}>2. Kütüphane</option></select></div>` +
+          `<div class="field"><label>Veli Adı Soyadı</label><input id="fParent" value="${esc(ed ? (ed.parentName || '') : '')}" placeholder="Örn. Mehmet Yılmaz"></div>` +
+          `<div class="field"><label>Veli WhatsApp (05XX... veya 905...)</label><input id="fPhone" value="${esc(ed ? ed.phone : '')}" placeholder="905XXXXXXXXX"></div>` +
+          `<div class="field"><label>Bildirim Yetkisi</label><select id="fPerm"><option value="Kontrol edilecek"${!ed || ed.permission === 'Kontrol edilecek' ? ' selected' : ''}>Kontrol edilecek</option><option value="Doğrulandı"${ed && ed.permission === 'Doğrulandı' ? ' selected' : ''}>Doğrulandı</option><option value="İzin yok"${ed && ed.permission === 'İzin yok' ? ' selected' : ''}>İzin yok</option></select></div>` +
+          `<div class="field"><label>Kayıt Durumu</label><select id="fStatus"><option value="Aktif"${!ed || ed.recordStatus === 'Aktif' ? ' selected' : ''}>Aktif</option><option value="Pasif"${ed && ed.recordStatus === 'Pasif' ? ' selected' : ''}>Pasif</option></select></div>` +
+          `<div class="field"><label>Plan / Mazeret Notu</label><input id="fNotes" value="${esc(ed ? ed.notes : '')}" placeholder="Örn. Salı 13.30 gelir"></div>` +
+          `</div><div class="actions"><button type="button" class="primary" id="saveStudentBtn">${ed ? 'Değişiklikleri Kaydet' : 'Öğrenciyi Ekle'}</button>` +
+          (ed ? '<button type="button" class="secondary-btn" id="cancelEditBtn">Vazgeç</button>' : '') + `</div></div>`;
+
+        const cards = filterFn(st.students).map(s =>
+          `<article class="card"><div class="row"><h3><span class="code-tag">${esc(s.id)}</span>${esc(s.name)}</h3>${badge(s.recordStatus)}</div>` +
+          `<div class="secondary">${esc(s.library)} · ${esc(formatParentDisplay(s))} · İzin: ${esc(s.permission)}</div>` +
+          (s.notes ? `<div class="note-box">${esc(s.notes)}</div>` : '') +
+          `<div class="actions">${btn('Bilgileri Düzenle', 'EDIT_ST', s.id, '', false)}${btn('Geçmişi Gör', 'HIST_ST', s.id, 'secondary-btn', false)}</div></article>`
+        ).join('') || '<div class="empty">Öğrenci bulunamadı.</div>';
+        area.innerHTML = form + '<div class="list">' + cards + '</div>';
+        return;
+      }
+
+      if (tab === 'reports') {
+        area.className = '';
+        const dEv = st.events.filter(e => e.date === reportDateIso);
+        const firstIn = {};
+        dEv.forEach(e => { if (e.action === 'Giriş' && !firstIn[e.studentId]) firstIn[e.studentId] = e.time; });
+        const arrivedList = active.filter(s => firstIn[s.id]);
+        const notArrivedList = active.filter(s => !firstIn[s.id]);
+
+        const perTable = st.periods.map(p => {
+          const pAtt = st.attendance.filter(a => a.date === reportDateIso && a.library === p.library && a.period === p.code);
+          const okC = pAtt.filter(a => a.status === 'Katıldı').length;
+          const noC = pAtt.filter(a => a.status === 'Katılmadı').length;
+          const unC = pAtt.filter(a => a.status === 'Plan dışı').length;
+          return `<tr><td>${esc(p.library)}</td><td><strong>${esc(p.code)}</strong></td><td>${esc(p.start + '–' + p.end)}</td><td>${okC}</td><td>${noC}</td><td>${unC}</td></tr>`;
+        }).join('');
+
+        const opts = st.students.map(s => `<option value="${esc(s.id)}"${s.id === historyStudentId ? ' selected' : ''}>${esc(s.id + ' - ' + s.name)}</option>`).join('');
+        const hEv = st.events.filter(e => e.studentId === historyStudentId && e.date >= historyStartIso && e.date <= historyEndIso).reverse();
+        const hAtt = st.attendance.filter(a => a.studentId === historyStudentId && a.date >= historyStartIso && a.date <= historyEndIso).reverse();
+
+        area.innerHTML =
+          `<div class="panel-box"><h3 style="margin:0 0 10px">Günlük Kurum Raporu</h3>` +
+          `<div class="form-grid" style="align-items:end"><div class="field"><label>Tarih</label><input id="repDate" type="date" value="${esc(reportDateIso)}"></div>` +
+          `<div class="field"><button type="button" class="primary" id="applyRepBtn">Raporu Göster</button></div></div>` +
+          `<p><strong>Aktif Öğrenci:</strong> ${active.length} | <strong>Giriş Yapan:</strong> ${arrivedList.length} | <strong>Giriş Yapmayan:</strong> ${notArrivedList.length} | <strong>İçeride:</strong> ${active.filter(s => s.status === 'İçeride').length} | <strong>Molada:</strong> ${active.filter(s => s.status === 'Molada').length}</p>` +
+          `<div class="table-wrap"><table><thead><tr><th>Kütüphane</th><th>Periyot</th><th>Saat</th><th>Katıldı</th><th>Katılmadı</th><th>Plan Dışı</th></tr></thead><tbody>${perTable}</tbody></table></div>` +
+          `<div class="form-grid" style="margin-top:12px"><div><strong>Giriş Yapanlar:</strong><div class="secondary">${arrivedList.map(x => esc(x.name + ' (' + firstIn[x.id] + ')')).join(', ') || 'Yok'}</div></div>` +
+          `<div><strong>Giriş Yapmayanlar:</strong><div class="secondary">${notArrivedList.map(x => esc(x.name)).join(', ') || 'Yok'}</div></div></div></div>` +
+
+          `<div class="panel-box"><h3 style="margin:0 0 10px">Bireysel Öğrenci Geçmişi</h3>` +
+          `<div class="form-grid" style="align-items:end"><div class="field"><label>Öğrenci</label><select id="hSt">${opts}</select></div>` +
+          `<div class="field"><label>Başlangıç</label><input id="hStart" type="date" value="${esc(historyStartIso)}"></div>` +
+          `<div class="field"><label>Bitiş</label><input id="hEnd" type="date" value="${esc(historyEndIso)}"></div>` +
+          `<div class="field"><button type="button" class="primary" id="applyHistBtn">Geçmişi Getir</button></div></div>` +
+          `<div class="table-wrap"><table><thead><tr><th>Tarih</th><th>Saat</th><th>İşlem</th><th>Kütüphane</th><th>Görevli</th></tr></thead><tbody>` +
+          (hEv.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.time)}</td><td>${esc(e.action)}</td><td>${esc(e.library)}</td><td>${esc(e.operator)}</td></tr>`).join('') || '<tr><td colspan="5">Hareket kaydı yok.</td></tr>') +
+          `</tbody></table></div><br><div class="table-wrap"><table><thead><tr><th>Tarih</th><th>Kütüphane</th><th>Periyot</th><th>Yoklama</th><th>Görevli</th></tr></thead><tbody>` +
+          (hAtt.map(a => `<tr><td>${esc(a.date)}</td><td>${esc(a.library)}</td><td>${esc(a.period)}</td><td>${esc(a.status)}</td><td>${esc(a.operator)}</td></tr>`).join('') || '<tr><td colspan="5">Yoklama kaydı yok.</td></tr>') +
+          `</tbody></table></div></div>`;
+        return;
+      }
+
+      if (tab === 'settings') {
+        area.className = '';
+        const pRows = st.periods.map((p, i) =>
+          `<tr><td>${esc(p.library)}</td><td><strong>${esc(p.code)}</strong></td>` +
+          `<td><input data-pi="${i}" data-pf="start" value="${esc(p.start)}" style="min-height:34px;padding:6px"></td>` +
+          `<td><input data-pi="${i}" data-pf="end" value="${esc(p.end)}" style="min-height:34px;padding:6px"></td>` +
+          `<td><input data-pi="${i}" data-pf="desc" value="${esc(p.desc)}" style="min-height:34px;padding:6px"></td></tr>`
+        ).join('');
+
+        area.innerHTML =
+          `<div class="panel-box"><h3 style="margin:0 0 10px">Gün Sonu Otomatik Çıkış Ayarı</h3>` +
+          `<div class="form-grid">` +
+          `<div class="field"><label>Otomatik Çıkış Durumu</label><select id="setAutoOutEnabled"><option value="1"${autoCheckoutEnabled ? ' selected' : ''}>Aktif (Gün sonu herkesin çıkışını otomatik yap)</option><option value="0"${!autoCheckoutEnabled ? ' selected' : ''}>Kapalı</option></select></div>` +
+          `<div class="field"><label>Gün Sonu Otomatik Çıkış Saati</label><input id="setAutoOutTime" type="time" value="${esc(autoCheckoutTime)}"></div>` +
+          `</div><div class="actions"><button type="button" class="primary" id="saveAutoOutBtn">Otomatik Çıkış Ayarını Kaydet</button>` +
+          `<button type="button" class="secondary-btn" id="runAutoOutNowBtn">İçerideki Herkesin Çıkışını Şimdi Yap (${esc(autoCheckoutTime)})</button></div></div>` +
+
+          `<div class="panel-box"><h3 style="margin:0 0 10px">Google E-Tablolar Canlı Senkronizasyon &amp; Kurum Ayarları</h3>` +
+          `<div class="form-grid">` +
+          `<div class="field"><label>Google Apps Script /exec Bağlantısı</label><input id="setApiUrl" value="${esc(apiUrl)}" placeholder="https://script.google.com/macros/s/.../exec"></div>` +
+          `<div class="field"><label>Kurum Logo URL (İsteğe Bağlı)</label><input id="setLogoUrl" value="${esc(logoUrl)}" placeholder="https://..."></div>` +
+          `</div><div class="actions"><button type="button" class="primary" id="saveConnBtn">Bağlantı ve Görünüm Ayarlarını Kaydet</button>` +
+          `<button type="button" class="secondary-btn" id="inspectSchemaBtn">Canlı Şema &amp; Kayıt Kontrolü</button>` +
+          `<button type="button" class="secondary-btn" id="exportBackupBtn">Tam Veri Yedeği İndir (.JSON)</button></div>` +
+          `<div id="schemaAuditBox" style="margin-top:10px"></div></div>` +
+
+          `<div class="panel-box"><h3 style="margin:0 0 10px">Çalışma Periyot Saatleri</h3>` +
+          `<div class="table-wrap"><table><thead><tr><th>Kütüphane</th><th>Periyot</th><th>Başlangıç</th><th>Bitiş</th><th>Açıklama</th></tr></thead><tbody>${pRows}</tbody></table></div>` +
+          `<div style="margin-top:10px"><button type="button" class="primary" id="savePeriodsBtn">Periyot Saatlerini Kaydet</button></div></div>`;
+      }
+    }
+
+    async function doLogin() {
+      const email = $('loginEmail').value.trim().toLowerCase();
+      const key = $('loginKey').value.trim();
+      const enteredApi = $('loginApiUrl').value.trim();
+      if (!email || !key) return alert('E-posta ve şifre girin.');
+
+      if (enteredApi) {
+        try {
+          apiUrl = enteredApi;
+          const res = await callSheetsApi({ action: 'login', email, staffKey: key });
+          localStorage.setItem('KONSEPT_SHEETS_API_URL', apiUrl);
+          auth = { email: res.email, token: res.token };
+          sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+          refresh();
+        } catch (err) {
+          alert(err.message);
+        }
+        return;
+      }
+
+      if (LOCAL_STAFF[email] && LOCAL_STAFF[email] === key) {
+        apiUrl = '';
+        localStorage.removeItem('KONSEPT_SHEETS_API_URL');
+        auth = { email, token: 'LOCAL-' + Date.now() };
+        sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+        refresh();
+      } else {
+        alert('Yetkili e-posta adresi veya personel şifresi hatalı.');
+      }
+    }
+
+    function logout() {
+      auth = null;
+      cloudData = null;
+      sessionStorage.removeItem(AUTH_KEY);
+      refresh();
+    }
+
+    $('autoWaWebChk').addEventListener('change', e => {
+      autoOpenWaWeb = e.target.checked;
+      localStorage.setItem(AUTO_WA_KEY, autoOpenWaWeb ? '1' : '0');
+    });
+
+    $('feedback').addEventListener('click', e => {
+      if (e.target.id === 'goPendingBtn') {
+        switchTab('pending');
+      }
+    });
+
+    $('content').addEventListener('click', async e => {
+      const t = e.target;
+
+      const wa = t.closest('a[data-walink]');
+      if (wa) {
+        const nid = wa.dataset.nid;
+        if (apiUrl) await callSheetsApi({ action: 'markNotification', token: auth.token, id: nid, status: 'WhatsApp Web açıldı' });
+        else {
+          const db = loadLocalDb();
+          const n = db.notifications.find(x => x.id === nid);
+          if (n) { n.status = 'WhatsApp Web açıldı'; n.operator = auth.email; saveLocalDb(db); }
+        }
+        setTimeout(refresh, 300);
+        return;
+      }
+
+      if (t.id === 'saveStudentBtn') {
+        const name = $('fName').value.trim();
+        const library = $('fLib').value;
+        const parentName = $('fParent').value.trim();
+        const rawPhone = $('fPhone').value.trim();
+        const phone = rawPhone ? normalizePhone(rawPhone) : '';
+        let permission = $('fPerm').value;
+        const recordStatus = $('fStatus').value;
+        const notes = $('fNotes').value.trim();
+        if (!name) return setMessage('Öğrenci adı soyadı zorunludur.', 'error');
+        if (rawPhone && !phone) return setMessage('Telefon numarası 05XX XXX XX XX veya 905XXXXXXXXX biçiminde olmalıdır.', 'error');
+        if (phone && permission === 'Kontrol edilecek') permission = 'Doğrulandı';
+        if (permission === 'Doğrulandı' && !phone) return setMessage('"Doğrulandı" yetkisi için geçerli telefon girilmelidir.', 'error');
+
+        const st = getState();
+        const dup = st.students.find(x => x.id !== editingStudentId && (lower(x.name) === lower(name) || (phone && normalizePhone(x.phone) === phone)));
+        if (dup && !confirm(`Sistemde benzer kayıt veya aynı telefon mevcut: ${dup.id} - ${dup.name}. Kardeş kaydı olabilir; kaydı onaylıyor musunuz?`)) return;
+
+        const payload = { id: editingStudentId, name, library, parentName, phone, permission, recordStatus, notes };
+        if (apiUrl) {
+          await callSheetsApi({ action: 'saveStudent', token: auth.token, student: payload });
+        } else {
+          const db = loadLocalDb();
+          if (editingStudentId) {
+            const item = db.students.find(x => x.id === editingStudentId);
+            if (item) Object.assign(item, payload);
+          } else {
+            const maxN = db.students.reduce((m, x) => Math.max(m, parseInt(x.id.replace(/\D/g, '') || '0', 10)), 0);
+            const nextId = 'KA' + String(maxN + 1).padStart(3, '0');
+            db.students.push({ ...payload, id: nextId, status: 'Dışarıda', lastEntry: '', lastExit: '' });
+          }
+          saveLocalDb(db);
+        }
+        editingStudentId = '';
+        setMessage('Öğrenci ve veli bilgileri kaydedildi.', 'success');
+        refresh();
+        return;
+      }
+
+      if (t.id === 'cancelEditBtn') { editingStudentId = ''; draw(); return; }
+      if (t.id === 'applyRepBtn') { reportDateIso = $('repDate').value; draw(); return; }
+      if (t.id === 'applyHistBtn') { historyStudentId = $('hSt').value; historyStartIso = $('hStart').value; historyEndIso = $('hEnd').value; draw(); return; }
+
+      if (t.id === 'saveAutoOutBtn') {
+        const en = $('setAutoOutEnabled').value === '1';
+        const tm = $('setAutoOutTime').value || '22:30';
+        autoCheckoutEnabled = en;
+        autoCheckoutTime = tm;
+        localStorage.setItem(AUTO_CHECKOUT_ENABLED_KEY, en ? '1' : '0');
+        localStorage.setItem(AUTO_CHECKOUT_TIME_KEY, tm);
+        setMessage(`Gün sonu otomatik çıkış ayarı kaydedildi (${en ? tm : 'Kapalı'}).`, 'success');
+        refresh();
+        return;
+      }
+
+      if (t.id === 'runAutoOutNowBtn') {
+        if (!confirm(`Şu an içeride veya molada olan tüm aktif öğrencilerin çıkışı saat ${autoCheckoutTime} olarak işlensin mi?`)) return;
+        const tNow = nowIstanbul();
+        if (apiUrl) {
+          const res = await callSheetsApi({ action: 'autoCheckoutNow', token: auth.token, checkoutTime: autoCheckoutTime });
+          setMessage(`Gün sonu çıkışı tamamlandı: ${res.count || 0} öğrencinin çıkışı yapıldı.`, 'success');
+        } else {
+          const db = loadLocalDb();
+          const count = executeAutoCheckoutForDay(db, tNow.iso, autoCheckoutTime, true);
+          saveLocalDb(db);
+          setMessage(`Gün sonu çıkışı tamamlandı: ${count} öğrencinin çıkışı yapıldı.`, 'success');
+        }
+        refresh();
+        return;
+      }
+
+      if (t.id === 'saveConnBtn') {
+        const newApi = $('setApiUrl').value.trim();
+        const newLogo = $('setLogoUrl').value.trim();
+        if (newLogo) localStorage.setItem('KONSEPT_LOGO_URL', newLogo); else localStorage.removeItem('KONSEPT_LOGO_URL');
+        logoUrl = newLogo;
+        if (newApi !== apiUrl) {
+          if (newApi) {
+            localStorage.setItem('KONSEPT_SHEETS_API_URL', newApi);
+            apiUrl = newApi;
+            alert('Canlı Google E-Tablolar bağlantısı kaydedildi. Şimdi kurum şifrenizle oturum açın.');
+            logout();
+            return;
+          } else {
+            localStorage.removeItem('KONSEPT_SHEETS_API_URL');
+            apiUrl = '';
+          }
+        }
+        setMessage('Ayarlar güncellendi.', 'success');
+        refresh();
+        return;
+      }
+
+      if (t.id === 'inspectSchemaBtn') {
+        const box = $('schemaAuditBox');
+        if (!apiUrl) {
+          const db = loadLocalDb();
+          box.innerHTML = `<div class="notice">Yerel Tarayıcı Modu aktif · Öğrenciler: <strong>${db.students.length}</strong>, Giriş-Çıkış: <strong>${db.events.length}</strong>, Periyot Yoklama: <strong>${db.attendance.length}</strong>, Bildirimler: <strong>${db.notifications.length}</strong></div>`;
+          return;
+        }
+        box.innerHTML = `<div class="notice">Google E-Tablolar şeması salt-okunur olarak denetleniyor...</div>`;
+        const res = await callSheetsApi({ action: 'inspectSchema', token: auth.token });
+        const rowsHtml = (res.sheets || []).map(s =>
+          `<tr><td><strong>${esc(s.sheetName)}</strong></td><td>${s.totalRows}</td><td><small>${esc((s.headers || []).join(' · '))}</small></td></tr>`
+        ).join('');
+        box.innerHTML =
+          `<div style="background:#f8fbfc;border:1px solid #cbdce2;border-radius:10px;padding:10px">` +
+          `<div style="font-size:12px;margin-bottom:6px"><strong>Dosya:</strong> ${esc(res.spreadsheetName)} · <strong>Kontrol:</strong> ${esc(res.checkedAt)}</div>` +
+          `<div class="table-wrap"><table><thead><tr><th>Sekme Adı</th><th>Kayıt Satırı</th><th>Sütun Başlıkları</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (t.id === 'exportBackupBtn') {
+        let backupPayload;
+        if (apiUrl) {
+          setMessage('Google E-Tablolar üzerindeki tüm sekmelerin tam yedeği hazırlanıyor...', '');
+          backupPayload = await callSheetsApi({ action: 'exportFullBackup', token: auth.token });
+          setMessage(`Tam veri yedeği indirildi (${backupPayload.spreadsheetName}).`, 'success');
+        } else {
+          backupPayload = {
+            ok: true,
+            backupVersion: 'KA-STAGE1-LOCAL',
+            exportedAt: new Date().toISOString(),
+            data: loadLocalDb()
+          };
+          setMessage('Yerel veri yedeği indirildi.', 'success');
+        }
+        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Konsept_Akademi_Tam_Yedek_${nowIstanbul().iso}.json`;
+        a.click();
+        return;
+      }
+
+      if (t.id === 'savePeriodsBtn') {
+        const st = getState();
+        const updated = st.periods.map(p => ({ ...p }));
+        document.querySelectorAll('input[data-pi]').forEach(inp => {
+          updated[parseInt(inp.dataset.pi, 10)][inp.dataset.pf] = inp.value.trim();
+        });
+        if (apiUrl) await callSheetsApi({ action: 'savePeriods', token: auth.token, periods: updated });
+        else {
+          const db = loadLocalDb();
+          db.periods = updated;
+          saveLocalDb(db);
+        }
+        setMessage('Periyot saatleri kaydedildi.', 'success');
+        refresh();
+        return;
+      }
+
+      const cmdBtn = t.closest('button[data-cmd]');
+      if (!cmdBtn) return;
+      const cmd = cmdBtn.dataset.cmd;
+      const id = cmdBtn.dataset.id;
+      const now = nowIstanbul();
+
+      if (cmd === 'QUICK_PHONE_WA') {
+        const sid = cmdBtn.dataset.sid;
+        const inp = $('qphone-' + id);
+        const phone = normalizePhone(inp ? inp.value : '');
+        if (!phone) return setMessage('Geçerli bir veli telefonu girin (örn. 05XX XXX XX XX).', 'error');
+
+        let msgText = '';
+        if (apiUrl) {
+          const foundN = (cloudData && cloudData.notifications || []).find(x => x.id === id);
+          msgText = foundN ? foundN.text : '';
+          await callSheetsApi({ action: 'quickSetPhone', token: auth.token, studentId: sid, notificationId: id, phone });
+        } else {
+          const db = loadLocalDb();
+          const stObj = db.students.find(x => x.id === sid);
+          if (stObj) {
+            stObj.phone = phone;
+            if (stObj.permission !== 'İzin yok') stObj.permission = 'Doğrulandı';
+          }
+          const nObj = db.notifications.find(x => x.id === id);
+          if (nObj) {
+            msgText = nObj.text;
+            nObj.status = 'WhatsApp Web açıldı';
+            nObj.operator = auth.email;
+          }
+          saveLocalDb(db);
+        }
+        const waUrl = buildWhatsAppWebUrl(phone, msgText);
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        setMessage(`Veli telefonu (${phone}) kaydedildi ve WhatsApp Web açıldı.`, 'success', `<a class="whatsapp-inline" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp Web’e Git</a>`);
+        refresh();
+        return;
+      }
+
+      if (['GIRIS', 'MOLA_BASLAT', 'MOLA_BITIR', 'CIKIS'].includes(cmd)) {
+        let createdNotif = null;
+        const sBefore = getState().students.find(x => x.id === id);
+
+        if (apiUrl) {
+          const res = await callSheetsApi({ action: 'recordEvent', token: auth.token, studentId: id, type: cmd });
+          createdNotif = res.notification || null;
+        } else {
+          const db = loadLocalDb();
+          const s = db.students.find(x => x.id === id);
+          const map = {
+            GIRIS: { from: ['Dışarıda'], to: 'İçeride', label: 'Giriş' },
+            MOLA_BASLAT: { from: ['İçeride'], to: 'Molada', label: 'Mola Başlangıcı' },
+            MOLA_BITIR: { from: ['Molada'], to: 'İçeride', label: 'Mola Bitişi' },
+            CIKIS: { from: ['İçeride', 'Molada'], to: 'Dışarıda', label: 'Çıkış' }
+          };
+          const tr = map[cmd];
+          if (!s || !tr.from.includes(s.status)) return setMessage('Geçersiz işlem sırası.', 'error');
+          s.status = tr.to;
+          if (cmd === 'GIRIS') s.lastEntry = now.clock;
+          if (cmd === 'CIKIS') s.lastExit = now.clock;
+          db.events.push({ date: now.iso, time: now.clock, studentId: s.id, studentName: s.name, action: tr.label, library: s.library, operator: auth.email });
+
+          if ((cmd === 'GIRIS' || cmd === 'CIKIS') && s.permission !== 'İzin yok') {
+            const phone = normalizePhone(s.phone);
+            const msg = cmd === 'GIRIS'
+              ? `Sayın Velimiz, ${s.name} adlı öğrencimiz ${now.label} tarihinde saat ${now.clock} itibarıyla Konsept Akademi’ye giriş yapmıştır. Bilginize sunarız.`
+              : `Sayın Velimiz, ${s.name} adlı öğrencimiz ${now.label} tarihinde saat ${now.clock} itibarıyla Konsept Akademi’den ayrılmıştır. Bilginize sunarız.`;
+            const notifStatus = phone ? 'Hazırlandı' : 'Telefon bekleniyor';
+            const nid = 'N-' + Date.now();
+            db.notifications.push({ id: nid, date: now.iso, time: now.clock, studentId: s.id, studentName: s.name, kind: tr.label, text: msg, status: notifStatus, operator: auth.email });
+            createdNotif = { id: nid, phone, text: msg, status: notifStatus };
+          }
+          saveLocalDb(db);
+        }
+
+        if (createdNotif && createdNotif.phone) {
+          const waUrl = buildWhatsAppWebUrl(createdNotif.phone, createdNotif.text);
+          if (autoOpenWaWeb) {
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+          }
+          setMessage(
+            `${sBefore ? sBefore.name : ''} hareketi kaydedildi ve Veli Bildirimleri listesine eklendi.`,
+            'success',
+            `<a class="whatsapp-inline" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp Web’de Aç</a>`
+          );
+        } else if (createdNotif) {
+          setMessage(
+            `${sBefore ? sBefore.name : ''} hareketi kaydedildi ve Veli Bildirimleri listesine düştü (veli telefonu eksik).`,
+            'success',
+            `<button type="button" id="goPendingBtn" class="primary" style="min-height:34px;padding:6px 12px">Veli Bildirimlerini Aç</button>`
+          );
+        } else {
+          setMessage('Hareket kaydedildi.', 'success');
+        }
+        refresh();
+        return;
+      }
+
+      const attMap = { ATT_OK: 'Katıldı', ATT_NO: 'Katılmadı', ATT_UNP: 'Plan dışı' };
+      if (attMap[cmd]) {
+        const [pLib, pCode] = $('period').value.split('|');
+        const s = getState().students.find(x => x.id === id);
+        if (apiUrl) {
+          await callSheetsApi({ action: 'recordAttendance', token: auth.token, studentId: id, studentName: s.name, library: pLib, period: pCode, status: attMap[cmd] });
+        } else {
+          const db = loadLocalDb();
+          const idx = db.attendance.findIndex(a => a.date === now.iso && a.library === pLib && a.period === pCode && a.studentId === id);
+          const rec = { date: now.iso, library: pLib, period: pCode, studentId: id, studentName: s.name, status: attMap[cmd], operator: auth.email, time: now.clock };
+          if (idx >= 0) db.attendance[idx] = rec; else db.attendance.push(rec);
+          saveLocalDb(db);
+        }
+        setMessage(`${s.name} · ${pCode} (${attMap[cmd]}) kaydedildi.`, 'success');
+        refresh();
+        return;
+      }
+
+      if (cmd === 'NO_SHOW') {
+        const s = getState().students.find(x => x.id === id);
+        if (!s) return;
+        if (apiUrl) {
+          await callSheetsApi({ action: 'recordNoShow', token: auth.token, studentId: id });
+        } else {
+          if (s.permission === 'İzin yok') return setMessage('Öğrenci için veli bildirimi izni kapalı (İzin yok).', 'error');
+          const phone = normalizePhone(s.phone);
+          const db = loadLocalDb();
+          const msg = `Sayın Velimiz, ${s.name} adlı öğrencimizin ${now.label} tarihinde saat 10.15 itibarıyla Konsept Akademi’ye giriş kaydı bulunmamaktadır. Bilginize sunarız.`;
+          const notifStatus = phone ? 'Hazırlandı' : 'Telefon bekleniyor';
+          db.notifications.push({ id: 'N-' + Date.now(), date: now.iso, time: now.clock, studentId: s.id, studentName: s.name, kind: 'Gelmedi', text: msg, status: notifStatus, operator: auth.email });
+          saveLocalDb(db);
+        }
+        setMessage('10.15 veli mesajı Veli Bildirimleri sekmesine eklendi.', 'success', `<button type="button" id="goPendingBtn" class="primary" style="min-height:34px;padding:6px 12px">Veli Bildirimlerini Aç</button>`);
+        refresh();
+        return;
+      }
+
+      if (['NOTIF_SENT', 'NOTIF_FAIL'].includes(cmd)) {
+        const map = { NOTIF_SENT: 'Görevli gönderildi dedi', NOTIF_FAIL: 'Gönderilmedi' };
+        if (apiUrl) {
+          await callSheetsApi({ action: 'markNotification', token: auth.token, id, status: map[cmd] });
+        } else {
+          const db = loadLocalDb();
+          const n = db.notifications.find(x => x.id === id);
+          if (n) { n.status = map[cmd]; n.operator = auth.email; saveLocalDb(db); }
+        }
+        setMessage('Bildirim durumu güncellendi.', 'success');
+        refresh();
+        return;
+      }
+
+      if (cmd === 'EDIT_ST') { editingStudentId = id; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (cmd === 'HIST_ST') {
+        historyStudentId = id;
+        switchTab('reports');
+      }
+    });
+
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+      switchTab(b.dataset.tab);
+    }));
+
+    $('search').addEventListener('input', draw);
+    $('library').addEventListener('change', () => { updatePeriods(); draw(); });
+    $('period').addEventListener('change', draw);
+    $('refreshBtn').addEventListener('click', refresh);
+    $('logoutBtn').addEventListener('click', logout);
+    $('loginSubmitBtn').addEventListener('click', doLogin);
+
+    // Her 15 saniyede bir saati ve 22:30 gün sonu otomatik çıkışını kontrol et
+    setInterval(() => {
+      if (!auth || busy) return;
+      if (apiUrl) {
+        const t = nowIstanbul();
+        if (autoCheckoutEnabled && t.clock >= autoCheckoutTime && autoCheckoutBannerShownFor !== t.iso) {
+          autoCheckoutBannerShownFor = t.iso;
+          refresh();
+        }
+      } else {
+        loadLocalDb();
+        draw();
+      }
+    }, 15000);
+
+    refresh();
+  </script>
+</body>
+</html>
